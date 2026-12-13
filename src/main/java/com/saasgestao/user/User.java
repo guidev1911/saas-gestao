@@ -14,7 +14,8 @@ public class User {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    // Guardamos só o id do tenant (sem @ManyToOne): é o que usaremos para filtrar dados na Fase 2.
+    // Guardamos só o id do tenant (sem @ManyToOne). Aqui NÃO usamos @TenantId porque o login
+    // precisa achar o usuário pelo e-mail antes de saber o tenant; o filtro é explícito no UserService.
     @Column(name = "tenant_id", nullable = false, updatable = false)
     private UUID tenantId;
 
@@ -48,11 +49,19 @@ public class User {
         this.passwordHash = passwordHash;
     }
 
+    public void setEnabled(boolean enabled) { this.enabled = enabled; }
+
+    public void replaceRoles(Set<Role> newRoles) {
+        this.roles.clear();
+        this.roles.addAll(newRoles);
+    }
+
     public UUID getId() { return id; }
     public UUID getTenantId() { return tenantId; }
     public String getName() { return name; }
     public String getEmail() { return email; }
     public String getPasswordHash() { return passwordHash; }
     public boolean isEnabled() { return enabled; }
+    public Instant getCreatedAt() { return createdAt; }
     public Set<Role> getRoles() { return roles; }
 }

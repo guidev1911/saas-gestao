@@ -44,10 +44,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             if (jwtService.isValid(token)) {
                 try {
+                    // Carregamos o usuário do BANCO a cada requisição: papéis alterados e contas
+                    // desativadas passam a valer na hora, sem esperar o token expirar.
                     UserDetails user = userDetailsService.loadUserByUsername(jwtService.extractEmail(token));
-                    var authentication = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
-                    authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                    SecurityContextHolder.getContext().setAuthentication(authentication);
+
+                    // O Spring Security não checa "enabled" aqui (só no login), então checamos nós.
+                    if (user.isEnabled()) {
+                        var authentication = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
+                        authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                        SecurityContextHolder.getContext().setAuthentication(authentication);
+                    }
                 } catch (UsernameNotFoundException ignored) {
                     // usuário do token não existe mais: segue sem autenticar
                 }
