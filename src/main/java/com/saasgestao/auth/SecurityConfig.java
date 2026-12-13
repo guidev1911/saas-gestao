@@ -33,8 +33,9 @@ public class SecurityConfig {
                 .anyRequest().authenticated())
             // sem token válido: 401 (em vez do 403 padrão)
             .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
-            // nosso filtro entra ANTES do filtro padrão de login por formulário
-            .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+            // 1º: o JWT autentica o usuário; 2º: o tenant dele é publicado no TenantContext
+            .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+            .addFilterAfter(new TenantContextFilter(), JwtAuthenticationFilter.class);
 
         return http.build();
     }
