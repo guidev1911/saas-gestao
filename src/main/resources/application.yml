@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: saas-gestao
+  datasource:
+    url: jdbc:postgresql://localhost:5432/saas_gestao
+    username: saas
+    password: saas
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # o schema é do Flyway; o Hibernate só confere
+
+app:
+  jwt:
+    # Em produção, defina a variável de ambiente JWT_SECRET (mínimo 32 caracteres)
+    secret: ${JWT_SECRET:dev-only-secret-change-me-dev-only-secret-change-me}
+    expiration-ms: 3600000   # 1 hora
